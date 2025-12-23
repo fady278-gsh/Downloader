@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eng/ Fady Youssif - Premium Downloader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #ec4899;
+            --bg: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: #f8fafc;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 550px;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #818cf8, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle { color: #94a3b8; margin-bottom: 30px; font-weight: 300; }
+
+        .input-box {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+            outline: none;
+        }
+
+        .main-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .main-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.6);
+        }
+
+        .main-btn:active { transform: translateY(0); }
+
+        #results { margin-top: 30px; }
+
+        .video-title {
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .format-card {
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.3s;
+        }
+
+        .format-card:hover { background: rgba(255, 255, 255, 0.08); }
+
+        .dl-link {
+            background: #22c55e;
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .dl-link:hover { background: #16a34a; }
+
+        .loader {
+            display: none;
+            margin: 20px auto;
+            border: 4px solid rgba(255,255,255,0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Eng/ Fady Youssif</h1>
+    <p class="subtitle">Premium Education Video Downloader</p>
+    
+    <div class="input-box">
+        <input type="text" id="urlInput" placeholder="Paste link (Zoom, YouTube, FB)...">
+    </div>
+    
+    <button class="main-btn" onclick="getLinks()">Generate Download Links</button>
+
+    <div class="loader" id="loader"></div>
+    <div id="results"></div>
+</div>
+
+<script>
+    async function getLinks() {
+        const url = document.getElementById('urlInput').value;
+        const resDiv = document.getElementById('results');
+        const loader = document.getElementById('loader');
+        
+        if(!url) {
+            alert("Please paste a valid link first!");
+            return;
+        }
+        
+        loader.style.display = "block";
+        resDiv.innerHTML = "";
+
+        try {
+            const response = await fetch('/get_info', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({url: url})
+            });
+            
+            const data = await response.json();
+            loader.style.display = "none";
+
+            if(data.error) {
+                resDiv.innerHTML = `<p style="color:#ef4444">Error: ${data.error}</p>`;
+            } else {
+                resDiv.innerHTML = `<div class="video-title">🎥 ${data.title}</div>`;
+                data.formats.forEach(f => {
+                    if(f.url) {
+                        resDiv.innerHTML += `
+                            <div class="format-card">
+                                <span>${f.resolution || 'Direct Link'} (${f.ext})</span>
+                                <a href="${f.url}" class="dl-link" target="_blank">Download</a>
+                            </div>`;
+                    }
+                });
+            }
+        } catch (e) {
+            loader.style.display = "none";
+            resDiv.innerHTML = `<p style="color:#ef4444">Server Connection Error</p>`;
+        }
+    }
+</script>
+</body>
+</html>
